@@ -1,0 +1,46 @@
+ros2 topic echo /clock
+
+ros2 run tf2_ros tf2_monitor --ros-args -p use_sim_time:=true
+
+ros2 run tf2_ros tf2_echo odom base_link --ros-args -p use_sim_time:=true
+
+ros2 run tf2_ros tf2_echo map odom --ros-args -p use_sim_time:=true
+
+
+ ros2 topic echo /tf
+ros2 topic echo /tf_static
+
+ros2 topic hz /scan
+
+# 清除 ROS 日志和缓存
+rm -rf ~/.ros/log/
+
+ros2 launch avrcr_robot slam.launch.py
+ros2 launch avrcr_robot slam.launch.py use_sim_time:=true
+
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.5}}"
+
+
+rm -rf build/avrcr_robot install/avrcr_robot && colcon build --packages-select avrcr_robot --symlink-install && source install/setup.bash
+ros2 launch avrcr_robot sim.launch.py use_sim_time:=true
+
+
+# 激活 SLAM（进入 active 工作状态）
+ros2 service call /slam_toolbox/change_state lifecycle_msgs/srv/ChangeState "{transition: {id: 1, label: 'configure'}}"
+ros2 service call /slam_toolbox/change_state lifecycle_msgs/srv/ChangeState "{transition: {id: 3, label: 'activate'}}"
+
+
+
+ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap "{name: '/home/hx/ros2_ws/my_map'}"
+
+ros2 run tf2_ros tf2_echo map odom --ros-args -p use_sim_time:=true
+
+
+#Workspace 帮我理解整个项目结构
+
+
+ros2 launch slam_toolbox online_async_launch.py
+

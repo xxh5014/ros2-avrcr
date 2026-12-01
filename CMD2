@@ -1,0 +1,46 @@
+ 1348  ros2 pkg create --build-type ament_python --node-name avrcr_node avrcr_python_pkg
+ 1352  ros2 pkg create --build-type ament_cmake --node-name avrcr_node avrcr_cpp_pkg
+
+
+rm -rf build install && colcon build --symlink-install && source install/setup.bash
+# 只编译 Python 包
+colcon build --packages-select avrcr_python_pkg
+
+# 只编译 C++ 包
+colcon build --packages-select avrcr_cpp_pkg
+
+
+rm -rf build install && colcon build --packages-select avrcr_cpp_pkg --symlink-install && source install/setup.bash
+rm -rf build install && colcon build --symlink-install && source install/setup.bash
+source install/setup.bash && ros2 run avrcr_cpp_pkg lidar_publisher
+colcon build --packages-select avrcr_cpp_pkg --symlink-install
+
+ros2 launch avrcr_cpp_pkg avrcr.launch.py
+
+安装轮子控制滑块
+sudo apt install ros-jazzy-joint-state-publisher-gui
+
+
+IMU 可视化插件，需要手动安装
+sudo apt update
+sudo apt install ros-jazzy-imu-tools
+
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+sudo apt install ros-${ROS_DISTRO}-robot-localization
+
+asio是一个非常著名的跨平台 C++ 网络和低级 I/O 库。
+名字是 "Asynchronous Input/Output"（异步输入/输出）的缩写，
+专门用来高效处理网络通信、串口通信这类需要“等”的操作。
+serial_driver 内部就是用它来实现跨平台串口读写的
+sudo apt install ros-jazzy-asio-cmake-module
+sudo apt install ros-jazzy-serial-driver
+
+
+ros2 launch slam_toolbox online_async_launch.py slam_params_file:=/home/hx/avrcr_ros2/src/avrcr_cpp_pkg/config/mapper_params_online_async.yaml use_sim_time:=false
+ros2 param get /slam_toolbox base_frame
+
+
+git clone https://github.com/MAPIRlab/rf2o_laser_odometry.git
+colcon build --packages-select rf2o_laser_odometry
+ros2 pkg executables rf2o_laser_odometry

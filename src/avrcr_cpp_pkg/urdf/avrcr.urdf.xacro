@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<robot name="avrcr_robot" xmlns:xacro="http://wiki.ros.org/xacro">
+
+    <!-- 
+	origin：安装位置和姿态
+	axis:旋转
+	没有 visual, RViz里看不见
+	geometry里面放几何形状:box(长方形) cylinder(圆柱体) sphere(球体) mesh(3D模型)
+	导入3D模型:<mesh filename="robot.stl"/> 
+	-->
+    <!-- ========================= 尺寸参数 ========================= -->
+    <!-- 注：xacro 已内置 pi 常量，无需自行定义 -->
+
+    <!-- 底盘 -->
+    <xacro:property name="body_length" value="1.25"/>
+    <xacro:property name="body_width"  value="0.68"/>
+    <xacro:property name="body_height" value="0.3"/>
+
+    <!-- 车轮 -->
+    <xacro:property name="wheel_radius" value="0.125"/>
+    <xacro:property name="wheel_width"  value="0.08"/>
+    <xacro:property name="wheel_y_offset" value="0.02"/>
+    <xacro:property name="wheel_z" value="${wheel_radius}"/>
+
+    <xacro:property name="laser_height" value="0.03"/>
+
+
+    <!-- 全局材质 -->
+    <material name="gray">
+        <color rgba="0.4 0.4 0.4 1.0"/>
+    </material>
+    <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+    </material>
+    <material name="blue">
+        <color rgba="0.1 0.3 0.9 1.0"/>
+    </material>
+
+    <!-- ========================= 底盘 base_link ========================= -->
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <box size="${body_length} ${body_width} ${body_height}"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
+
+    <!-- ========================= 左轮 ========================= -->
+    <link name="left_wheel">
+        <visual>
+            <geometry>
+                <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+            </geometry>
+            <material name="black"/>
+            <origin rpy="${pi/2} 0 0"/>
+        </visual>
+    </link>
+
+    <joint name="left_wheel_joint" type="continuous">
+        <parent link="base_link"/>
+        <child link="left_wheel"/>
+        <origin xyz="${body_length/2-wheel_radius} ${wheel_y_offset+body_width/2+wheel_width/2} -${wheel_z}"/>
+        <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- ========================= 右轮 ========================= -->
+    <link name="right_wheel">
+        <visual>
+            <geometry>
+                <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+            </geometry>
+            <material name="black"/>
+            <origin rpy="${pi/2} 0 0"/>
+        </visual>
+    </link>
+
+    <joint name="right_wheel_joint" type="continuous">
+        <parent link="base_link"/>
+        <child link="right_wheel"/>
+        <origin xyz="${body_length/2-wheel_radius} -${wheel_y_offset+body_width/2+wheel_width/2} -${wheel_z}"/>
+        <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- ========================= IMU ========================= -->
+    <link name="imu_link">
+        <visual>
+            <geometry>
+                <box size="0.03 0.03 0.01"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="imu_link"/>
+        <origin xyz="-0.15 0 ${body_height/2+0.01+0.002}"/>
+    </joint>
+
+    <!-- ========================= 激光雷达 ========================= -->
+    <link name="laser_link">
+        <visual>
+            <geometry>
+                <cylinder radius="0.03" length="${laser_height}"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+    </link>
+
+    <joint name="laser_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="laser_link"/>
+        <origin xyz="0.10 0 ${body_height/2+laser_height/2+0.002}"/>
+    </joint>
+</robot>

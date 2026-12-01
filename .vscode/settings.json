@@ -1,0 +1,11 @@
+{
+  "files.associations": {
+    "*.hpp": "cpp",
+    "*.cpp": "cpp",
+    "rclcpp/rclcpp.hpp": "cpp",
+    "sensor_msgs/msg/laser_scan.hpp": "cpp"
+  },
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+  "cmake.sourceDirectory": "${workspaceFolder}/src"
+}
